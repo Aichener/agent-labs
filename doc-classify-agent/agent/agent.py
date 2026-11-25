@@ -149,7 +149,9 @@ class ClassifyAgent:
         only_semantic = [c.name for c in channels if c.hits] == ["semantic"]
         weak = fused.needs_review and (fused.confidence < self.min_accept or only_semantic)
         if weak and "semantic" in self.enabled and not accept_level:
-            relaxed = self._run_channels(doc, inv, vec, threshold_scale=0.85)
+            # 只重跑语义通道：词/句没有阈值可放宽，重跑结果必然一样，没必要再算一遍
+            relaxed_semantic = self._run_channel("semantic", doc, inv, vec, threshold_scale=0.85)
+            relaxed = [relaxed_semantic if c.name == "semantic" else c for c in channels]
             fused2 = fuse(relaxed, self.weights)
             if fused2.confidence >= fused.confidence:
                 channels, fused, retried = relaxed, fused2, True
