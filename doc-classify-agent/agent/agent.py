@@ -145,7 +145,9 @@ class ClassifyAgent:
         retried = False
 
         # L2-b 二次判定：证据弱（仅语义命中 / 置信不足）时放宽阈值重跑一次语义通道
-        weak = fused.confidence < self.min_accept or [c.name for c in channels if c.hits] == ["semantic"]
+        # 只在「本来就要人看」的单上触发：全空的文档没有阈值可放宽，重跑也是白跑
+        only_semantic = [c.name for c in channels if c.hits] == ["semantic"]
+        weak = fused.needs_review and (fused.confidence < self.min_accept or only_semantic)
         if weak and "semantic" in self.enabled and not accept_level:
             relaxed = self._run_channels(doc, inv, vec, threshold_scale=0.85)
             fused2 = fuse(relaxed, self.weights)
