@@ -4,6 +4,32 @@
 
 两个都是先定评测口径再写实现的。我觉得没有数字的功能演示不算验证，只能算跑通。
 
+## 30 秒验证
+
+需要 Python 3.10+，**不用装任何第三方依赖**：
+
+```bash
+git clone https://github.com/Aichener/agent-labs && cd agent-labs
+python -m tools.smoke
+```
+
+预期输出：
+
+```
+[ OK ] contract-agent CLI       exit 0
+[ OK ] contract-agent tests     exit 0
+[ OK ] contract-agent eval      exit 0
+[ OK ] doc-classify CLI         exit 0
+[ OK ] doc-classify tests       exit 0
+[ OK ] doc-classify eval        exit 0
+passed: 6/6
+RESULT: ALL CHECKS PASSED
+```
+
+脚本会跑两个项目的 CLI 示例、两套单元测试（各 60 个）和两个评测脚本，任何一步失败返回非 0。
+
+License: MIT（见仓库根 `LICENSE`）。
+
 ## 合同核查（contract-agent）
 
 输入一份合同和要查的规则，输出没通过的条款、原文、位置和修改建议。
